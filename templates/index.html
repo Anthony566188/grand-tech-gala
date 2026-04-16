@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Tech Gala — Gestão de Vagas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6230;
+    --bg: #080808;
+    --bg2: #0f0f0f;
+    --bg3: #161616;
+    --border: #242424;
+    --text: #e8e0d0;
+    --text-dim: #6b6560;
+    --platinum: #e2e8f0;
+    --vip: #a78bfa;
+    --normal: #6b7280;
+    --success: #34d399;
+    --danger: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.6;
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 4rem;
+    width: 80px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .logo-area .event-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .logo-area .event-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+  }
+  .header-meta {
+    text-align: right;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    line-height: 2;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Main layout */
+  main {
+    padding: 3rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* Section titles */
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Action bar */
+  .action-bar {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .action-desc {
+    flex: 1;
+  }
+  .action-desc h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .action-desc p {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-process {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 1rem 2.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-process::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 0;
+  }
+  .btn-process:hover::before { transform: translateX(0); }
+  .btn-process:hover { color: var(--bg); }
+  .btn-process span { position: relative; z-index: 1; }
+  .btn-process:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-process:disabled::before { display: none; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    z-index: 1000;
+    padding: 1rem 1.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    border-left: 3px solid var(--success);
+    background: var(--bg3);
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s;
+    max-width: 360px;
+  }
+  #toast.visible { opacity: 1; transform: translateY(0); }
+  #toast.error { border-color: var(--danger); color: var(--danger); }
+
+  /* Columns */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  /* Table card */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+  }
+  .card-head {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .card-count {
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 0.8rem 1.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  td {
+    font-size: 0.7rem;
+    padding: 0.9rem 1.5rem;
+    border-bottom: 1px solid #1a1a1a;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr { transition: background 0.15s; }
+  tr:hover td { background: rgba(201,168,76,0.04); }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+  }
+  .badge-platinum { color: var(--platinum); }
+  .badge-vip { color: var(--vip); }
+  .badge-normal { color: var(--normal); }
+  .badge-waitlist { color: var(--gold-dim); border-color: var(--gold-dim); }
+  .badge-confirmado { color: var(--success); border-color: var(--success); }
+
+  /* Priority dot */
+  .prio-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* Loading */
+  .loading-row td {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+  }
+
+  /* Logs */
+  .logs-card { margin-bottom: 2rem; }
+  .log-entry {
+    display: grid;
+    grid-template-columns: 60px 1fr 200px 180px;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 0.68rem;
+    transition: background 0.15s;
+    align-items: center;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry:hover { background: rgba(201,168,76,0.04); }
+  .log-id { color: var(--text-dim); }
+  .log-motivo { color: var(--text); }
+  .log-nome { color: var(--gold-dim); }
+  .log-data { color: var(--text-dim); text-align: right; }
+
+  .btn-refresh {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 0.4rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-refresh:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+  @media (max-width: 900px) {
+    header, main { padding: 1.5rem; }
+    .columns { grid-template-columns: 1fr; }
+    .log-entry { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="event-name">Grand Tech Gala</div>
+    <div class="event-sub">Sistema de Gestão de Vagas &amp; Waitlist</div>
+  </div>
+  <div class="header-meta">
+    <div><span class="status-dot"></span>Sistema Online</div>
+    <div>Oracle DB · PL/SQL · Flask</div>
+    <div id="ts" style="color: var(--gold-dim)">—</div>
+  </div>
+</header>
+
+<main>
+  <!-- Action -->
+  <div class="section-label">Processamento</div>
+  <div class="action-bar">
+    <div class="action-desc">
+      <h2>Promoção por Prioridade</h2>
+      <p>Executa o bloco PL/SQL que promove os usuários em WAITLIST para CONFIRMADO,<br>
+         respeitando a hierarquia (Platinum > VIP > Normal) e o limite de vagas disponíveis.</p>
+    </div>
+
+    <div style="display: flex; gap: 1rem; align-items: center;">
+      <input type="number" id="inputVagas" min="1" placeholder="Nº de vagas"
+             style="padding: 0.9rem 1rem; background: var(--bg); border: 1px solid var(--border); color: var(--gold-light); font-family: 'DM Mono', monospace; font-size: 0.8rem; width: 140px; outline: none;">
+
+      <button class="btn-process" id="btnProcessar" onclick="processarWaitlist()">
+        <span>▶ Executar PL/SQL</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tables -->
+  <div class="section-label">Inscrições</div>
+  <div class="columns">
+    <!-- Waitlist -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Fila de Espera</span>
+        <span class="card-count" id="count-waitlist">—</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>Nível</th>
+            <th>Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-waitlist">
+          <tr class="loading-row"><td colspan="4">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Confirmados -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Confirmados</span>
+        <span class="card-count" id="count-confirmados">—</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>Nível</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-confirmados">
+          <tr class="loading-row"><td colspan="4">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Logs -->
+  <div class="section-label" style="margin-top: 1rem">
+    Log de Auditoria
+    <button class="btn-refresh" onclick="loadAll()" style="margin-left: auto; margin-right: 0">↺ Atualizar</button>
+  </div>
+  <div class="card logs-card">
+    <div class="card-head">
+      <span class="card-title">Histórico de Promoções</span>
+      <span class="card-count" id="count-logs">—</span>
+    </div>
+    <div id="logs-body">
+      <div class="empty-state">Sem registros</div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+  // Timestamp
+  function tick() {
+    document.getElementById('ts').textContent =
+      new Date().toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'medium'});
+  }
+  tick(); setInterval(tick, 1000);
+
+  function prioLabel(p) {
+    if (p === 3) return '<span class="badge badge-platinum">● Platinum</span>';
+    if (p === 2) return '<span class="badge badge-vip">● VIP</span>';
+    return '<span class="badge badge-normal">● Normal</span>';
+  }
+
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'visible' + (isError ? ' error' : '');
+    setTimeout(() => t.className = '', 4000);
+  }
+
+  async function loadWaitlist() {
+    const res = await fetch('/api/waitlist');
+    const json = await res.json();
+    const tbody = document.getElementById('tbody-waitlist');
+    const count = document.getElementById('count-waitlist');
+    if (!json.success) { tbody.innerHTML = `<tr><td colspan="4" style="color:var(--danger);padding:1rem 1.5rem">${json.error}</td></tr>`; return; }
+    count.textContent = json.data.length + ' na fila';
+    if (!json.data.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-state" style="padding:2rem">Fila vazia</td></tr>';
+      return;
+    }
+    tbody.innerHTML = json.data.map(r => `
+      <tr>
+        <td style="color:var(--text-dim)">${r.id}</td>
+        <td>${r.nome}</td>
+        <td>${prioLabel(r.prioridade)}</td>
+        <td style="color:var(--text-dim)">R$ ${parseFloat(r.saldo).toFixed(2)}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadConfirmados() {
+    const res = await fetch('/api/confirmados');
+    const json = await res.json();
+    const tbody = document.getElementById('tbody-confirmados');
+    const count = document.getElementById('count-confirmados');
+    if (!json.success) { tbody.innerHTML = `<tr><td colspan="4" style="color:var(--danger);padding:1rem 1.5rem">${json.error}</td></tr>`; return; }
+    count.textContent = json.data.length + ' confirmados';
+    if (!json.data.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-state" style="padding:2rem">Nenhum confirmado</td></tr>';
+      return;
+    }
+    tbody.innerHTML = json.data.map(r => `
+      <tr>
+        <td style="color:var(--text-dim)">${r.id}</td>
+        <td>${r.nome}</td>
+        <td>${prioLabel(r.prioridade)}</td>
+        <td><span class="badge badge-confirmado">✓ Confirmado</span></td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadLogs() {
+    const res = await fetch('/api/logs');
+    const json = await res.json();
+    const body = document.getElementById('logs-body');
+    const count = document.getElementById('count-logs');
+    if (!json.success) { body.innerHTML = `<div style="padding:1rem 1.5rem;color:var(--danger);font-size:.7rem">${json.error}</div>`; return; }
+    count.textContent = json.data.length + ' registros';
+    if (!json.data.length) {
+      body.innerHTML = '<div class="empty-state">Nenhum log registrado</div>';
+      return;
+    }
+    body.innerHTML = json.data.map(r => `
+      <div class="log-entry">
+        <span class="log-id">#${r.id}</span>
+        <span class="log-motivo">${r.motivo}</span>
+        <span class="log-nome">${r.nome}</span>
+        <span class="log-data">${r.data}</span>
+      </div>
+    `).join('');
+  }
+
+  async function loadAll() {
+    await Promise.all([loadWaitlist(), loadConfirmados(), loadLogs()]);
+  }
+
+  async function processarWaitlist() {
+    const inputVagas = document.getElementById('inputVagas');
+    const vagas = parseInt(inputVagas.value);
+
+    // Validação básica no front-end
+    if (!vagas || vagas <= 0) {
+      showToast('✗ Por favor, informe um número válido de vagas.', true);
+      return;
+    }
+
+    const btn = document.getElementById('btnProcessar');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = '⏳ Processando...';
+
+    try {
+      const res = await fetch('/processar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ vagas: vagas }) // Enviando a quantidade de vagas para o Flask
+      });
+
+      const json = await res.json();
+
+      if (json.success) {
+        showToast('✓ ' + json.message);
+        inputVagas.value = ''; // Limpa o campo após o sucesso
+        await loadAll();
+      } else {
+        showToast('✗ ' + json.error, true);
+      }
+    } catch(e) {
+      showToast('✗ Erro de conexão: ' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.querySelector('span').textContent = '▶ Executar PL/SQL';
+    }
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
